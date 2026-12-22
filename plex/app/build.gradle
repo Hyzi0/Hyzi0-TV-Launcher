@@ -10,10 +10,11 @@ android {
         applicationId "pl.hyzi.plextv"
         minSdk 28
         targetSdk 34
-        versionCode 3
-        versionName "1.2"
+        versionCode 4
+        versionName "1.3"
         ndk { abiFilters(*(project.findProperty("abi") ?: "armeabi-v7a,arm64-v8a").split(",")) }
     }
+    sourceSets { main { assets.srcDirs += "../wspolne/assets" } }   // interfejs wspólny z Surface (static/)
     signingConfigs {
         // klucz podpisu trzymamy poza repozytorium
         hyzi {
@@ -34,6 +35,7 @@ chaquopy {
         version "3.11"
         pyc { src false; pip false }
     }
+    sourceSets { main { srcDir "../wspolne/python" } }
 }
 
 dependencies {

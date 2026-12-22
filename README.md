@@ -55,6 +55,18 @@ Wersja 1.1 była sprawdzana na Google TV 14. Wymaga Androida 9 lub nowszego. Pro
 - **Usługa HOME sama się wyłącza:** odinstaluj Hyzi0 TV i zainstaluj je ponownie przez instalator. Z komputera: `adb shell appops set pl.hyzi.launcher ACCESS_RESTRICTED_SETTINGS allow`.
 - **Wygaszacz z tapetami:** Google TV nie ma go w menu. Po `adb shell pm grant pl.hyzi.launcher android.permission.WRITE_SECURE_SETTINGS` pojawi się w Ustawieniach Hyzi0 TV.
 
+## Wersja na komputer z Linuksem
+
+Ten sam interfejs Plexa i ten sam wygaszacz działają też na małym PC pod telewizorem (Fedora, Plasma Bigscreen): `surface/wdroz.sh użytkownik@adres`.
+
+| Katalog | Co zawiera |
+|---|---|
+| `plex/wspolne/` | interfejs i rdzeń wspólne dla obu urządzeń |
+| `plex/app/` | Android: odtwarzacz, muzyka, pobieranie |
+| `plex/surface/` | Linux: odtwarzanie przez mpv |
+| `launcher/` | ekran główny i wygaszacz na Androida |
+| `surface/` | wygaszacz na Linuksa i skrypt wdrożenia |
+
 ## Budowanie
 
 `./wydanie.sh` składa pliki wydania w `dist/` (Android SDK 35 i 36, JDK 17, Gradle 8.14).

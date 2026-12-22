@@ -280,7 +280,7 @@ function wideCard(it) {
   markers(im, it);
   let sub = it.sub || "";
   if (!ep && it.offset && it.duration) sub = "Pozostało " + mins(it.duration - it.offset);
-  if (ep) sub = it.sub.replace(/ — .*/, "") + (it.offset ? " · pozostało " + mins(it.duration - it.offset) : "");
+  if (ep) sub = it.sub.replace(/ — .*/, "") + (it.offset ? " · pozostało " + mins(it.duration - it.offset) : it.next ? " · następny odcinek" : "");
   c.append(im, el("div", "t", esc(it.title)), el("div", "s", esc(sub)));
   return c;
 }
@@ -306,6 +306,7 @@ function btnEl(b) {
 function cardFor(row) { return row.wide ? wideCard : posterCard; }
 
 // ---------- nawigacja główna (pasek po lewej) ----------
+const CECHY = window.CECHY || {};   // różnice między urządzeniami: platforma.js
 const nav = { stack: [], inRail: false, railI: 1, railItems: [], modal: null, busy: false };
 function scr() { return nav.stack[nav.stack.length - 1]; }
 function buildRail(d, offline) {
@@ -1015,6 +1016,7 @@ function mdlBtn(kind, d, s) {
     try { const r = await api("/api/mdl", { kind, id: d.id }); toast(`Pobieranie: ${r.count} utw.${r.size ? " · " + gb(r.size) : ""}`, 4000); refresh(s, true); }
     catch (e) { toast("Nie można pobrać: " + e.message, 6000); }
   };
+  if (!CECHY.pobieranieMuzyki) return null;
   if (!st) return { id: "dl", icon: "download", tip: "Pobierz " + what, act: dl };
   const done = st.have >= st.total;
   return { id: "dl", icon: done ? "downloaded" : "download", tip: done ? `Pobrane (${st.total} utw.)` : `Pobieranie ${st.have} z ${st.total}`,
@@ -1093,7 +1095,7 @@ function artistScreen(id) {
     const btns = [
       { id: "play", icon: "play", label: "Odtwórz", primary: true, act: () => musicPlay({ kind: "artist", id: d.id }) },
       { id: "shuffle", icon: "shuffle", tip: "Losowo", act: () => musicPlay({ kind: "artist", id: d.id, shuffle: true }) },
-      mdlBtn("artist", d, s),
+      ...(CECHY.pobieranieMuzyki ? [mdlBtn("artist", d, s)] : []),
       { id: "more", icon: "more", tip: "Więcej", act: () => musicMenu(d) }];
     const brow = new Row({ key: "btns", kind: "btns", items: btns, scroll: false, render: btnEl, onSelect: b => b.act() });
     $(".btn-slot", head).appendChild(brow.build());
@@ -1133,7 +1135,7 @@ function trackListScreen(kind, id) {
       { id: "play", icon: "play", label: "Odtwórz", primary: true, act: () => musicPlay(ctx) },
       { id: "shuffle", icon: "shuffle", tip: "Losowo", act: () => musicPlay(Object.assign({ shuffle: true }, ctx)) }];
     if (!pl && d.artist) btns.push({ id: "artist", icon: "person", tip: "Wykonawca: " + d.artistTitle, act: () => push(artistScreen(d.artist)) });
-    btns.push(mdlBtn(kind, d, s));
+    if (CECHY.pobieranieMuzyki) btns.push(mdlBtn(kind, d, s));
     btns.push({ id: "more", icon: "more", tip: "Więcej", act: () => musicMenu(Object.assign({}, d, { type: kind })) });
     const brow = new Row({ key: "btns", kind: "btns", items: btns, scroll: false, render: btnEl, onSelect: b => b.act() });
     $(".btn-slot", head).appendChild(brow.build());
@@ -1181,7 +1183,7 @@ function nowPlayingScreen() {
       { id: "next", icon: "next", act: () => musicCtl("next") },
       { id: "shuffle", icon: "shuffle", tip: "Losowo", act: () => musicCtl("shuffle") },
       { id: "repeat", icon: "repeat", tip: "Powtarzanie", act: () => musicCtl("repeat") },
-      { id: "sleep", icon: "sleep", tip: "Wyłącznik czasowy", act: () => sleepMenu() },
+      ...(CECHY.wylacznik ? [{ id: "sleep", icon: "sleep", tip: "Wyłącznik czasowy", act: () => sleepMenu() }] : []),
       { id: "album", icon: "music", tip: "Przejdź do albumu", act: () => MUS.st.cur && push(albumScreen(MUS.st.cur.albumId)) },
       { id: "stop", icon: "stop", tip: "Zatrzymaj muzykę", act: () => musicCtl("stop").then(() => back()) }];
     const brow = new Row({ key: "btns", kind: "btns", items: s.btns, scroll: false, render: btnEl, onSelect: b => b.act() });
@@ -1316,7 +1318,7 @@ function dlMenu(e, s) {
     items.push({ label: e.offset ? "Od początku" : "Odtwórz", act: () => play(e.id, 0, { local: true }) });
     if (!nav.offline && e.type === "episode" && e.show) items.push({ label: "Przejdź do serialu", act: () => push(showScreen(e.show)) });
     items.push({ label: "Usuń z pobranych", sub: gb(e.size), act: () => delDownload(e.id, s) });
-    if (e.type === "episode" && s && s.data) {
+    if (CECHY.serialeNaBiezaco && e.type === "episode" && s && s.data) {
       const on = !!s.data.auto;
       items.push({ label: "Seriale na bieżąco: " + (on ? "włączone" : "wyłączone"),
         sub: on ? "Kolejne 2 odcinki pobierają się same, obejrzane są usuwane" : "Włącz, żeby kolejne odcinki pobierały się same",
@@ -1369,7 +1371,7 @@ function downloadsScreen(offline) {
     s.sig = all.map(e => e.id + e.status).join() + "|" + mu.colls.map(c => c.cid + c.have).join() + mu.queued;
     if (!s.rows.length) {
       backdrop(null, null, true);
-      root.appendChild(el("div", "center", `<h2>Nic jeszcze nie pobrano</h2><p>Na stronie filmu lub odcinka wybierz przycisk ${icon("download")} „Pobierz na dysk”.</p><p class="dim">Muzykę pobierzesz przyciskiem ${icon("download")} na albumie, wykonawcy lub playliście. Wszystko trafia na kartę SD i działa bez internetu.</p>`));
+      root.appendChild(el("div", "center", `<h2>Nic jeszcze nie pobrano</h2><p>Na stronie filmu lub odcinka wybierz przycisk ${icon("download")} „Pobierz na dysk”.</p><p class="dim">${!CECHY.pobieranieMuzyki ? "Pobrany film gra z dysku w pełnej jakości, także bez internetu." : `Muzykę pobierzesz przyciskiem ${icon("download")} na albumie, wykonawcy lub playliście. Wszystko trafia na kartę SD i działa bez internetu.`}</p>`));
     }
     return root;
   };

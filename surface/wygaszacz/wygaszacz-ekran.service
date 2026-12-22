@@ -1,0 +1,6 @@
+[Unit]
+Description=Wygaszacz: tapety i zegar
+[Service]
+ExecStart=%h/.local/bin/wygaszacz-tv
+TimeoutStopSec=3
+Slice=app.slice

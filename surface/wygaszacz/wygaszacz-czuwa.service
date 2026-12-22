@@ -1,0 +1,12 @@
+[Unit]
+Description=Wygaszacz: czeka na bezczynność (czas w sekundach: WYGASZACZ_PO)
+PartOf=graphical-session.target
+After=graphical-session.target
+[Service]
+# ten sam czas co na Pocket TV Pro; zmiana: systemctl --user edit wygaszacz-czuwa
+Environment=WYGASZACZ_PO=30
+ExecStart=/usr/bin/swayidle -w timeout ${WYGASZACZ_PO} "systemctl --user start wygaszacz-ekran.service" resume "systemctl --user stop wygaszacz-ekran.service"
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Wygaszacz ekranu na Surface (Plasma Bigscreen). Uruchamia go swayidle po bezczynności (wygaszacz-czuwa.service).
+
+Pokazuje tapety dopiero, gdy nic nie gra: film, YouTube, gra i strumień z PC go wstrzymują.
+Muzyka z Plex TV i film na pauzie nie przeszkadzają (jak na Androidzie). Znika po dowolnym przycisku."""
+import glob
+import json
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+TU = os.path.dirname(os.path.realpath(__file__))
+SKRYPT = next(p for p in (os.path.join(TU, "wygaszacz.lua"),
+                          os.path.expanduser("~/.local/share/wygaszacz-tv/wygaszacz.lua")) if os.path.exists(p))
+CISZA = int(os.environ.get("WYGASZACZ_CISZA", "30"))      # tyle sekund spokoju po filmie / YouTubie
+GRY = {"moonlight", "steamlink", "gamescope", "gamescope-wl"}
+
+
+def ekran():
+    st = [open(p).read().strip() for p in glob.glob("/sys/class/drm/card*-*/status")]
+    return "connected" in st
+
+
+def cmdline(pid):
+    try:
+        with open("/proc/%s/cmdline" % pid, "rb") as f:
+            return f.read().replace(b"\0", b" ").decode(errors="replace")
+    except OSError:
+        return ""
+
+
+def dzwiek():
+    """Czy coś gra (poza muzyką z Plex TV)."""
+    try:
+        r = subprocess.run(["pactl", "-f", "json", "list", "sink-inputs"], capture_output=True, text=True, timeout=5)
+        for s in json.loads(r.stdout or "[]"):
+            pid = str(s.get("properties", {}).get("application.process.id", ""))
+            if not s.get("corked") and "mpv-muzyka" not in cmdline(pid):
+                return True
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return False
+
+
+def film():
+    """Film w mpv, który nie jest na pauzie (także bez dźwięku)."""
+    for p in glob.glob("/tmp/mpv[0-9]*"):
+        try:
+            with socket.socket(socket.AF_UNIX) as c:
+                c.settimeout(1)
+                c.connect(p)
+                c.sendall(b'{"command":["get_property","idle-active"],"request_id":1}\n'
+                          b'{"command":["get_property","pause"],"request_id":2}\n')
+                buf, odp = b"", {}
+                while len(odp) < 2:
+                    d = c.recv(4096)
+                    if not d:
+                        break
+                    buf += d
+                    *linie, buf = buf.split(b"\n")
+                    for l in linie:
+                        j = json.loads(l)
+                        if j.get("request_id") in (1, 2):
+                            odp[j["request_id"]] = j.get("data")
+            if odp.get(1) is False and odp.get(2) is False:
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
+def gra():
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open("/proc/%s/comm" % pid) as f:
+                n = f.read().strip()
+        except OSError:
+            continue
+        if n in GRY or (n == "reaper" and "SteamLaunch" in cmdline(pid)):
+            return True
+    return False
+
+
+def zajete():
+    return not ekran() or film() or gra() or dzwiek()
+
+
+def main():
+    mpv = None
+
+    def stop(*_):
+        if mpv and mpv.poll() is None:
+            mpv.terminate()
+        sys.exit(0)
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    spokoj = 0 if zajete() else CISZA
+    while True:
+        while spokoj < CISZA:
+            time.sleep(3)
+            spokoj = 0 if zajete() else spokoj + 3
+        # stop-screensaver=no: inaczej mpv zgłosiłby "aktywność" i swayidle od razu by go zamknął
+        mpv = subprocess.Popen(["mpv", "--no-config", "--fs", "--idle=yes", "--force-window=immediate", "--no-audio",
+                                "--loop-file=inf", "--panscan=1", "--hwdec=vaapi", "--vo=gpu", "--profile=fast",
+                                "--background-color=#000000", "--osc=no", "--osd-level=0", "--stop-screensaver=no",
+                                "--input-default-bindings=no", "--input-gamepad=no", "--cursor-autohide=always",
+                                "--no-input-terminal", "--really-quiet", "--wayland-app-id=hyzi0-wygaszacz",
+                                "--title=Wygaszacz", "--script=" + SKRYPT] + sys.argv[1:])
+        while mpv.poll() is None:
+            time.sleep(3)
+            if zajete():          # np. film puszczony z telefonu albo wyłączony projektor
+                mpv.terminate()
+                mpv.wait()
+                break
+        else:
+            return
+        spokoj = 0
+
+
+if __name__ == "__main__":
+    main()
