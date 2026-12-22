@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Mały instalator: ten sam kod co Hyzi0 TV, ale tylko ekran Instalator. Pakiet zmieniany na pl.hyzi.instalator w build.sh -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pl.hyzi.launcher" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pl.hyzi.launcher" android:versionCode="3" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>

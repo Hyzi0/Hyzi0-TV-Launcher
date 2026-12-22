@@ -14,11 +14,9 @@ Ekran główny dla Google TV / Android TV bez reklam: animowane tapety, duże ka
 
 1. Na telewizorze zainstaluj ze Sklepu Play aplikację **Downloader** (AFTVnews).
 2. Zezwól jej na instalowanie: *Ustawienia → Aplikacje → Zabezpieczenia i ograniczenia → Nieznane źródła*. Nazwy mogą się trochę różnić.
-3. W Downloaderze wpisz adres:
+3. W Downloaderze wpisz kod **`8445223`** i pobierz instalator.
 
-   ```
-   github.com/Hyzi0/Hyzi0-TV-Launcher/releases/latest/download/hyzi0-tv-instalator.apk
-   ```
+   <sub>Gdyby kod nie działał, wpisz pełny adres: `github.com/Hyzi0/Hyzi0-TV-Launcher/releases/latest/download/hyzi0-tv-instalator.apk`. Możesz też przenieść ten plik na telewizor pendrive'em i otworzyć go w menedżerze plików.</sub>
 4. Otwórz **Instalator Hyzi0 TV** i rób to, co na ekranie. Kreator zainstaluje aplikacje, pobierze tapety, włączy przycisk HOME i poprowadzi przez logowanie.
 
 > Pobieraj **instalator**, a nie `hyzi0-tv.apk`. Od Androida 13 system po cichu blokuje usługę przycisku HOME w aplikacjach zainstalowanych wprost z pliku.

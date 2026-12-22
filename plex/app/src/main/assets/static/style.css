@@ -36,12 +36,14 @@ body.rail-open #rail::before { opacity: 1; }
   transition: transform .16s var(--ease), opacity .12s; will-change: transform; pointer-events: none; }
 body.rail-open .rhl.on { opacity: 1; }
 body.no-rail #rail { display: none; }
-#rail .logo { display: flex; align-items: center; gap: 12px; height: 60px; padding-left: 34px; color: var(--accent);
-  font-size: 40px; font-weight: 700; letter-spacing: -1px; margin-bottom: 34px; }
-#rail .logo .ic { width: 38px; height: 38px; }
-#rail .logo span, #rail .ritem span { opacity: 0; transition: opacity .2s; white-space: nowrap; }
-body.rail-open #rail .logo span, body.rail-open #rail .ritem span { opacity: 1; }
-#rail .logo span { color: #fff; }
+#rail .logo { position: relative; height: 60px; margin-bottom: 34px; }
+#rail .logo svg { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); transition: opacity .2s; }
+#rail .logo .plexarrow { height: 42px; left: 38px; }
+#rail .logo .plexlogo { width: 124px; opacity: 0; }
+body.rail-open #rail .logo .plexarrow { opacity: 0; }
+body.rail-open #rail .logo .plexlogo { opacity: 1; }
+#rail .ritem span { opacity: 0; transition: opacity .2s; white-space: nowrap; }
+body.rail-open #rail .ritem span { opacity: 1; }
 .rlist { display: flex; flex-direction: column; gap: 6px; height: calc(100% - 140px); }
 .ritem { position: relative; z-index: 1; display: flex; align-items: center; gap: 26px; margin: 0 14px; padding: 0 20px; height: 66px; border-radius: 12px;
   font-size: 27px; font-weight: 600; color: var(--dim); transition: color .1s; }
@@ -217,7 +219,7 @@ body.hero-hidden .hero.small { opacity: 0; }
 .login .big { color: #fff; font-size: 48px; font-weight: 700; }
 .login .code { font-size: 130px; letter-spacing: 22px; color: var(--accent); font-weight: 700; margin: 26px 0; }
 .plexmark { display: flex; align-items: center; gap: 14px; font-size: 64px; font-weight: 700; margin-bottom: 40px; }
-.plexmark .ic { color: var(--accent); width: 64px; height: 64px; }
+.plexmark .plexlogo { width: 260px; }
 .spinner { width: 76px; height: 76px; border: 7px solid rgba(255,255,255,.15); border-top-color: var(--accent); border-radius: 50%; animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #toast { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: rgba(28,28,30,.95); z-index: 60;

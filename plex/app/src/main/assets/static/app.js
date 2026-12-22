@@ -324,7 +324,7 @@ function buildRail(d, offline) {
     ...(MUS.st.active ? [{ icon: "eq", label: "Teraz gra", np: true, go: () => openNP() }] : []),
     { icon: "exit", label: "Zamknij", go: confirmQuit, bottom: true },
   ];
-  railEl.innerHTML = `<div class="logo">${icon("plex")}<span>plex</span></div>`;
+  railEl.innerHTML = `<div class="logo">${PLEX_STRZALKA}${PLEX_LOGO}</div>`;
   const list = el("div", "rlist"); railEl.appendChild(list);
   nav.rhl = el("div", "rhl"); list.appendChild(nav.rhl);
   if (!document.getElementById("dim")) document.body.appendChild(Object.assign(document.createElement("div"), { id: "dim" }));
@@ -1292,7 +1292,7 @@ function loginScreen() {
   s.login = true;
   s.load = async () => { s.code = (await api("/api/pin", {})).code; };
   s.build = () => {
-    const root = el("div", "center login", `<div class="plexmark">${icon("plex")}<span>Hyzi0 Plex</span></div><p>Na telefonie lub komputerze wejdź na</p><p class="big">plex.tv/link</p>
+    const root = el("div", "center login", `<div class="plexmark">${PLEX_LOGO}</div><p>Na telefonie lub komputerze wejdź na</p><p class="big">plex.tv/link</p>
       <p>i wpisz kod:</p><div class="code">${esc(s.code)}</div><p class="dim">Czekam na potwierdzenie…</p>`);
     s.rows = [];
     clearInterval(s.poll);
