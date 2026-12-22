@@ -1,0 +1,44 @@
+plugins {
+    id "com.android.application"
+    id "com.chaquo.python"
+}
+
+android {
+    namespace "pl.hyzi.plextv"
+    compileSdk 36
+    defaultConfig {
+        applicationId "pl.hyzi.plextv"
+        minSdk 28
+        targetSdk 34
+        versionCode 2
+        versionName "1.1"
+        ndk { abiFilters(*(project.findProperty("abi") ?: "armeabi-v7a,arm64-v8a").split(",")) }
+    }
+    signingConfigs {
+        // klucz podpisu trzymamy poza repozytorium
+        hyzi {
+            storeFile file(System.getenv("HYZI_KEYSTORE") ?: System.getProperty("user.home") + "/.config/hyzi0-tv/podpis.keystore")
+            storePassword System.getenv("HYZI_KEYSTORE_PASS") ?: "android"
+            keyAlias "androiddebugkey"; keyPassword System.getenv("HYZI_KEYSTORE_PASS") ?: "android"
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.hyzi }
+        release { signingConfig signingConfigs.hyzi; minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+chaquopy {
+    defaultConfig {
+        version "3.11"
+        pyc { src false; pip false }
+    }
+}
+
+dependencies {
+    def media3 = "1.9.0"
+    implementation "androidx.media3:media3-exoplayer:$media3"
+    implementation "androidx.media3:media3-ui:$media3"
+    implementation "org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1"
+}

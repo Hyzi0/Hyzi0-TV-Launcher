@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mały instalator: ten sam kod co Hyzi0 TV, ale tylko ekran Instalator. Pakiet zmieniany na pl.hyzi.instalator w build.sh -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pl.hyzi.launcher" android:versionCode="2" android:versionName="1.1">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <permission android:name="pl.hyzi.instalator.WEWNETRZNE" android:protectionLevel="signature"/>
+    <uses-permission android:name="pl.hyzi.instalator.WEWNETRZNE"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <application android:label="Instalator Hyzi0 TV" android:icon="@drawable/ic" android:banner="@drawable/banner" android:allowBackup="false">
+        <activity android:name="pl.hyzi.launcher.Instalator" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
